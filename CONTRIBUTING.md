@@ -16,7 +16,7 @@
 
 ## Development
 
-1. Install Node.js 20 or newer.
+1. Install Node.js 22.13 or newer.
 2. Run `npm install`.
 3. Run `npm test`.
 4. Load the extension as unpacked in a Chromium-based browser.

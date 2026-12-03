@@ -544,12 +544,37 @@ function getHostName(url) {
   }
 }
 
+function matchesHostPattern(pattern, hostname, pathname) {
+  const value = String(pattern || "").toLowerCase();
+  const slash = value.indexOf("/");
+  const host = slash === -1 ? value : value.slice(0, slash);
+  const pathPrefix = slash === -1 ? "" : value.slice(slash);
+  const normalizedHost = String(hostname || "").toLowerCase();
+  const normalizedPath = pathname || "/";
+
+  if (!host) {
+    return false;
+  }
+
+  const hostMatches = normalizedHost === host || normalizedHost.endsWith(`.${host}`);
+  if (!hostMatches) {
+    return false;
+  }
+
+  if (!pathPrefix) {
+    return true;
+  }
+
+  return normalizedPath === pathPrefix || normalizedPath.startsWith(`${pathPrefix}/`);
+}
+
 function getSupportedSiteName(url) {
   try {
     const parsedUrl = new URL(url);
-    const pageKey = `${parsedUrl.hostname}${parsedUrl.pathname}`.toLowerCase();
     const site = SUPPORTED_SITES.find(({ patterns }) =>
-      patterns.some((pattern) => pageKey.includes(pattern))
+      patterns.some((pattern) =>
+        matchesHostPattern(pattern, parsedUrl.hostname, parsedUrl.pathname)
+      )
     );
 
     return site?.name || "";

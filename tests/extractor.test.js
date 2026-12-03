@@ -3,6 +3,84 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const { loadFixture } = require("./helpers/load-content-scripts");
 
+test("matches adapters on host boundaries and optional path prefixes", () => {
+  const dom = loadFixture(
+    path.join(process.cwd(), "tests/fixtures/chatgpt.html"),
+    "https://chatgpt.com/c/example"
+  );
+  const { findAdapter } = dom.window.ChatArchive.platforms;
+
+  assert.equal(findAdapter("chatgpt.com", "/c/example").id, "chatgpt");
+  assert.equal(findAdapter("www.chatgpt.com").id, "chatgpt");
+  assert.equal(findAdapter("notchatgpt.com"), null);
+  assert.equal(findAdapter("www.perplexity.ai", "/search/example").id, "perplexity");
+  assert.equal(findAdapter("notperplexity.ai"), null);
+  assert.equal(findAdapter("you.com.evil.example"), null);
+  assert.equal(findAdapter("www.you.com", "/").id, "you");
+  assert.equal(findAdapter("huggingface.co", "/chat").id, "huggingchat");
+  assert.equal(findAdapter("www.huggingface.co", "/chat/conversation").id, "huggingchat");
+  assert.equal(findAdapter("huggingface.co", "/datasets"), null);
+  assert.equal(findAdapter("huggingface.co"), null);
+  assert.equal(findAdapter("www.bing.com", "/chat").id, "copilot");
+  assert.equal(findAdapter("www.bing.com", "/chat/history").id, "copilot");
+  assert.equal(findAdapter("www.bing.com", "/images"), null);
+  assert.equal(findAdapter("bing.com", "/chatter"), null);
+  assert.equal(findAdapter("copilot.microsoft.com", "/chats/1").id, "copilot");
+});
+
+test("does not treat a lookalike host as a supported chat", async () => {
+  const dom = loadFixture(
+    path.join(process.cwd(), "tests/fixtures/chatgpt.html"),
+    "https://notperplexity.ai/search"
+  );
+
+  await assert.rejects(
+    () => dom.window.ChatArchive.extractor.extractConversation(dom.window.document),
+    /not supported/i
+  );
+});
+
+test("ignores a selector the DOM cannot compile", () => {
+  const dom = loadFixture(
+    path.join(process.cwd(), "tests/fixtures/chatgpt.html"),
+    "https://chatgpt.com/c/example"
+  );
+  const nodes = dom.window.ChatArchive.utils.queryAll(dom.window.document, [
+    "[[[",
+    "[data-message-author-role]"
+  ]);
+
+  assert.ok(nodes.length >= 1);
+});
+
+test("reports a clear error when a supported page has no messages", async () => {
+  const dom = new (require("jsdom").JSDOM)(
+    "<!DOCTYPE html><html><body><main></main></body></html>",
+    {
+      url: "https://chatgpt.com/c/empty",
+      pretendToBeVisual: true,
+      runScripts: "outside-only"
+    }
+  );
+  const context = dom.getInternalVMContext();
+  require("../scripts/content-files").getContentFilePaths(process.cwd()).forEach((filePath) => {
+    new (require("node:vm")).Script(require("node:fs").readFileSync(filePath, "utf8"), {
+      filename: filePath
+    }).runInContext(context);
+  });
+
+  dom.window.setTimeout = (callback) => {
+    callback();
+    return 0;
+  };
+  dom.window.Element.prototype.scrollBy = function scrollBy() {};
+
+  await assert.rejects(
+    () => dom.window.ChatArchive.extractor.extractConversation(dom.window.document),
+    /No messages found on ChatGPT\. The page structure may have changed\./
+  );
+});
+
 test("extracts ChatGPT fixture with role-aware strategy", () => {
   const dom = loadFixture(
     path.join(process.cwd(), "tests/fixtures/chatgpt.html"),

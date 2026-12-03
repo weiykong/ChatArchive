@@ -1,26 +1,25 @@
 # Privacy Policy
 
-**Last updated: May 20, 2026**
+**Last updated: December 3, 2026**
 
 ChatArchive is a browser extension that exports conversations from AI chat platforms into local files. This policy describes what data the extension accesses and how it is handled.
 
 ## Data collection
 
-ChatArchive does not collect, transmit, or store any personal data. No information leaves your browser.
+ChatArchive does not collect personal data and does not send conversation content to a ChatArchive server or any other third party. Export files are created in your browser.
 
 ## What the extension accesses
 
-- **Page content** — The extension reads the conversation text on the active AI chat tab when you initiate an export. This content is processed locally and written to a file on your device or copied to your clipboard. It is never sent to any server.
-- **Active tab URL** — The URL of the current tab is read to identify which AI platform you are on. It is not recorded or transmitted.
-- **Local browser storage** — Your export preferences (format, filename template, message limit, scroll speed) are saved in your browser's local storage using the Chrome `storage` API. This data stays on your device and is never synced or shared.
+- **Page content** — The extension reads the conversation on the active AI chat tab when you start an export. That text is turned into a file on your device or copied to your clipboard.
+- **Site APIs** — On Claude and DeepSeek, the adapter may request the open conversation from that site using the session already stored in the page. The request goes to the site you are using, not to ChatArchive.
+- **Active tab URL** — The URL of the active tab is read to choose an adapter. It is not recorded or transmitted. The extension does not request permission to read the URL of every open tab.
+- **Local browser storage** — Export preferences (format, filename template, message limit, scroll speed) and a short-lived PDF print job are saved with the Chrome `storage` API. This data stays on your device.
 
 ## What the extension does not do
 
-- No data is sent to any external server or third party.
-- No analytics or usage tracking of any kind.
-- No user accounts or sign-in.
-- No advertising.
-- The extension does not access any tabs or pages other than the one you are actively viewing when you click Export or Copy.
+- No analytics, advertising, or accounts.
+- No conversation content is sent to a ChatArchive server or any unrelated third party.
+- The extension does not access tabs other than the one you are viewing when you export, copy, or use a shortcut.
 
 ## Remote code
 

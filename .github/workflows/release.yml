@@ -19,7 +19,16 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Require the tag to match manifest.json
+        run: |
+          manifest=$(node -p "require('./manifest.json').version")
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$tag" != "$manifest" ]; then
+            echo "Refusing to release $GITHUB_REF_NAME; manifest.json is $manifest."
+            exit 1
+          fi
       - run: npm ci
+      - run: npm run check:versions
       - run: npm test
       - name: Package extension
         run: npm run package:extension
@@ -32,9 +41,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          asset=$(find dist -maxdepth 1 -name '*.zip' | head -n 1)
+          notes=$(mktemp)
+          node scripts/changelog-notes.js "$GITHUB_REF_NAME" > "$notes"
+          asset=$(find dist -maxdepth 1 -name 'chatarchive-*.zip' -print | head -n 1)
+          if [ -z "$asset" ]; then
+            echo "Extension zip was not created."
+            exit 1
+          fi
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" "$asset" --clobber
+            gh release edit "$GITHUB_REF_NAME" --notes-file "$notes" --title "$GITHUB_REF_NAME"
           else
-            gh release create "$GITHUB_REF_NAME" "$asset" --generate-notes --title "$GITHUB_REF_NAME"
+            gh release create "$GITHUB_REF_NAME" "$asset" --notes-file "$notes" --title "$GITHUB_REF_NAME"
           fi

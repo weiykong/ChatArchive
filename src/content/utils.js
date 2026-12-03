@@ -6,9 +6,21 @@
   }
 
   function queryAll(root, selectors) {
-    const uniqueNodes = new Set(
-      toArray(selectors).flatMap((selector) => Array.from(root.querySelectorAll(selector)))
-    );
+    const uniqueNodes = new Set();
+
+    if (root && typeof root.querySelectorAll === "function") {
+      toArray(selectors).forEach((selector) => {
+        if (!selector) {
+          return;
+        }
+
+        try {
+          root.querySelectorAll(selector).forEach((node) => uniqueNodes.add(node));
+        } catch {
+          // A selector the current DOM cannot compile should not abort the export.
+        }
+      });
+    }
 
     return Array.from(uniqueNodes).sort((left, right) => {
       if (left === right) {
@@ -37,9 +49,26 @@
   }
 
   function firstMatch(root, selectors) {
-    return toArray(selectors)
-      .map((selector) => root.querySelector(selector))
-      .find(Boolean) || null;
+    if (!root || typeof root.querySelector !== "function") {
+      return null;
+    }
+
+    for (const selector of toArray(selectors)) {
+      if (!selector) {
+        continue;
+      }
+
+      try {
+        const match = root.querySelector(selector);
+        if (match) {
+          return match;
+        }
+      } catch {
+        // Skip selectors the current DOM cannot compile.
+      }
+    }
+
+    return null;
   }
 
   function firstMatchDeep(root, selectors) {
@@ -62,12 +91,20 @@
   }
 
   function matchesAnySelector(element, selectors) {
+    if (!element || typeof element.matches !== "function") {
+      return false;
+    }
+
     return toArray(selectors).some((selector) => {
       if (!selector) {
         return false;
       }
 
-      return element.matches(selector) || Boolean(element.closest(selector));
+      try {
+        return element.matches(selector) || Boolean(element.closest(selector));
+      } catch {
+        return false;
+      }
     });
   }
 

@@ -2,7 +2,7 @@
 
 ![Version](https://img.shields.io/badge/version-1.13.0-1f6feb)
 ![Platforms](https://img.shields.io/badge/platforms-13_supported-2ea043)
-![Tests](https://img.shields.io/badge/tests-27_passing-2ea043)
+![Tests](https://img.shields.io/badge/tests-node_test_runner-2ea043)
 ![Browser](https://img.shields.io/badge/browser-Chromium-f59e0b)
 ![License](https://img.shields.io/badge/license-MIT-16a34a)
 
@@ -25,13 +25,24 @@ The project currently focuses on reliable export, readable Markdown, and maintai
 - Built-in diagnostics that make breakages faster to understand
 - Fixture tests plus scheduled compatibility checks to keep support visible
 
-## Quick start
+## Install
 
-1. Download the latest `.zip` from [GitHub Releases](https://github.com/Weiykong/ChatArchive/releases).
-2. Extract it locally.
+This repository is not published on the Chrome Web Store, and there is no store listing to install. Install this extension from GitHub Releases. A release is created only when a `v*` tag is pushed: the workflow builds `chatarchive-<version>.zip` and uses the matching `CHANGELOG.md` section as the release notes.
+
+1. Download `chatarchive-<version>.zip` from [GitHub Releases](https://github.com/Weiykong/ChatArchive/releases).
+2. Unzip it. The archive contains one folder, `chatarchive-<version>`.
 3. Open `chrome://extensions`.
-4. Enable `Developer mode`.
-5. Click `Load unpacked` and select the extracted folder.
+4. Turn on `Developer mode`.
+5. Choose `Load unpacked` and select that folder (it contains `manifest.json`).
+
+To build that same folder before a tag exists:
+
+```bash
+npm install
+npm run package:extension
+```
+
+Load `dist/chatarchive-<version>` as unpacked. The repository root can also be loaded for the popup and content scripts. Use the packaged folder to try the side panel, because Chrome cannot execute `sidepanel.ts`.
 
 ## Preview
 
@@ -127,17 +138,19 @@ That structure does not prevent website breakage, but it makes breakage faster t
 
 ### Local setup
 
-1. Install Node.js 20 or newer.
+1. Install Node.js 22.13 or newer.
 2. Run `npm install`.
 3. Run `npm test`.
-4. Load this repository as an unpacked extension in a Chromium-based browser.
+4. Run `npm run package:extension` and load `dist/chatarchive-<version>` as an unpacked extension.
 5. Reload the extension after changing `manifest.json`, `popup.html`, or files under `src/`.
+
+`manifest.json` `version` is the only version number. `npm run check:versions` fails when `package.json`, the lockfile, the README badge, the content-script version, or the changelog section disagree with it.
 
 ### Packaging
 
 - `npm run package:extension`
-  Creates `dist/chatarchive-<version>.zip`.
-- Pushing a tag like `v1.13.0` triggers [`.github/workflows/release.yml`](.github/workflows/release.yml), which tests the repo, builds the extension zip, and publishes a GitHub release.
+  Writes `dist/chatarchive-<version>/` and `dist/chatarchive-<version>.zip`. The zip contains the manifest, popup, content scripts, print page, icons, and the bundled side panel. It does not contain tests, docs, or `node_modules`.
+- Pushing a tag like `v1.13.0` triggers [`.github/workflows/release.yml`](.github/workflows/release.yml). The tag must match `manifest.json`. The workflow runs the tests, builds the zip, and publishes a GitHub Release whose notes are the changelog section for that version.
 
 ### Test strategy
 
@@ -175,12 +188,14 @@ npx playwright install chromium
 
 ## Privacy and trust
 
-- No backend service
-- No remote data processing
-- Exports are generated locally in the browser context
-- Debug and issue-report tooling is user-initiated
+- ChatArchive has no backend. Conversation text is not uploaded to a ChatArchive server.
+- Files are built in the browser and saved on your device, or copied to the clipboard when you use that action.
+- The extension reads the active tab after you open the popup or use a shortcut. It does not declare access to every tab's URL.
+- Claude and DeepSeek adapters may request the open conversation from that site with the session already in the page. Those requests go to the site you have open.
+- Export settings stay in `chrome.storage.local` on the device.
+- Debug reports and issue links are created only when you use those buttons.
 
-This matters because a chat exporter should be auditable and easy to inspect.
+See [PRIVACY.md](PRIVACY.md).
 
 ## License
 

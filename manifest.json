@@ -6,15 +6,12 @@
   "permissions": [
     "activeTab",
     "scripting",
-    "tabs",
     "storage",
     "clipboardWrite",
-    "offscreen",
     "sidePanel"
   ],
   "background": {
-    "service_worker": "service-worker.js",
-    "type": "module"
+    "service_worker": "src/background/service-worker.js"
   },
   "commands": {
     "stop-and-save-export": {
@@ -48,9 +45,5 @@
   },
   "side_panel": {
     "default_path": "sidepanel.html"
-  },
-  "offscreen": {
-    "reasons": ["DOM_PARSER", "BLUETOOTH", "LOCAL_STORAGE", "WORKERS"],
-    "minimize": true
   }
 }

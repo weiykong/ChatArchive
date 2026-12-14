@@ -13,5 +13,10 @@
     "platform": "deepseek",
     "url": "https://chat.deepseek.com/share/609psufmggwvu8uzhq",
     "notes": "REQUIRES logged-in session (user login 2026-12-14): anonymous share pages are CloudFront-403 in headless; even logged-in in a real browser the message virtual list stays empty, so the DOM fingerprint is sparse by design. The real drift signal is the API probe (/api/v0/share/content, structural summary only — no conversation content). If cookies expire the probe reports EMPTY, not drift."
+  },
+  {
+    "platform": "gemini",
+    "url": "https://gemini.google.com/app/26bbd3d5956977eb",
+    "notes": "REQUIRES logged-in session (Google cookies in browser profile, verified 2026-12-14). Conversation URL (not a share link) — throwaway conversation created 2026-12-14 ('Reply with exactly one word: ok', auto-title 'Simple Confirmation'); if the user deletes it the probe reports EMPTY. bestStrategyId=semantic-tags (user-query/model-response). Gemini renders via Angular; synthetic clicks fail — the probe only reads DOM, no interaction needed beyond consent (none expected)."
   }
 ]

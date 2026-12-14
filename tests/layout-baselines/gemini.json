@@ -1,0 +1,62 @@
+{
+  "platform": "gemini",
+  "expectedPlatform": "gemini",
+  "url": "https://gemini.google.com/app/26bbd3d5956977eb",
+  "recordedAt": "2026-12-14T19:58:04.725Z",
+  "fingerprint": {
+    "ok": true,
+    "platform": "gemini",
+    "url": "https://gemini.google.com/app/26bbd3d5956977eb",
+    "title": "Simple Confirmation - Google Gemini",
+    "capturedAt": "2026-12-14T19:57:49.000Z",
+    "bodyLen": 1190,
+    "totalElements": 1422,
+    "universal": {
+      "[role='article']": 0,
+      "article": 0,
+      "[data-message-author-role]": 0,
+      "[data-testid*='message']": 0,
+      "[class*='message']": 3,
+      "[data-turn]": 0
+    },
+    "strategies": {
+      "semantic-tags": {
+        "messages": {
+          "user-query": 2,
+          "model-response": 2
+        },
+        "content": {
+          ".query-text": 2,
+          ".message-content": 0,
+          ".markdown": 2,
+          ".model-response-text": 2
+        }
+      },
+      "conversation-blocks": {
+        "messages": {
+          ".query-content": 2,
+          ".model-response": 0,
+          "[role='article']": 0
+        },
+        "content": {
+          ".query-text": 2,
+          ".message-content": 0,
+          ".message-content-inner": 0,
+          ".markdown": 2
+        }
+      },
+      "container-fallback": {
+        "messages": {
+          ".conversation-container > div": 2
+        },
+        "content": {
+          ".query-text": 2,
+          ".markdown": 2,
+          ".message-content": 0,
+          "div": 386
+        }
+      }
+    },
+    "bestStrategyId": "semantic-tags"
+  }
+}

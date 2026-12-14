@@ -94,7 +94,7 @@ jobs:
     needs:
       - fixture-compatibility
       - live-smoke
-    if: always() && (needs.fixture-compatibility.result == 'failure' || needs.live-smoke.result == 'failure' || inputs.force_report)
+    if: always()
     permissions:
       contents: read
       issues: write

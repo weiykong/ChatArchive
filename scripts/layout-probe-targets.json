@@ -7,6 +7,11 @@
   {
     "platform": "grok",
     "url": "https://grok.com/share/bGVnYWN5_2fc8e202-8806-4206-a627-eaa51d734b34",
-    "notes": "Renders in real browser (headless CI only sees cookie wall). Full extractor hangs on share page (scroll loop), so probe uses synchronous fingerprint only."
+    "notes": "Renders in real browser (headless CI only sees cookie wall). Full extractor hangs on share page (scroll loop), so probe uses synchronous fingerprint only. Baseline recorded 2026-12-14 WITH user login cookies (probe environment is logged-in); Grok rendering is intermittent — probe clicks consent/close buttons and polls before fingerprinting; EMPTY status = blocked, not drift."
+  },
+  {
+    "platform": "deepseek",
+    "url": "https://chat.deepseek.com/share/609psufmggwvu8uzhq",
+    "notes": "REQUIRES logged-in session (user login 2026-12-14): anonymous share pages are CloudFront-403 in headless; even logged-in in a real browser the message virtual list stays empty, so the DOM fingerprint is sparse by design. The real drift signal is the API probe (/api/v0/share/content, structural summary only — no conversation content). If cookies expire the probe reports EMPTY, not drift."
   }
 ]

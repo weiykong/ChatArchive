@@ -104,5 +104,57 @@ test("fingerprint JS is self-contained and references the platforms registry", (
   const js = buildFingerprintJs();
   assert.ok(js.includes("findAdapter"));
   assert.ok(js.includes("location.hostname"));
-  assert.ok(!js.includes("await")); // synchronous by design
+  assert.ok(js.includes("__fpDone")); // async API enrichment polling flag
+  assert.ok(js.includes("/api/v0/share/content")); // deepseek API spec embedded
+});
+
+function apiFp(overrides = {}) {
+  return {
+    status: "ok",
+    code: 0,
+    title: "Shared Conversation",
+    messageCount: 12,
+    roles: ["ASSISTANT", "USER"],
+    firstMessageKeys: ["message_id", "role"],
+    topKeys: ["messages", "title"],
+    ...overrides
+  };
+}
+
+test("api role/key changes are structural drift", () => {
+  const base = fp({ api: apiFp() });
+  const live = fp({ api: apiFp({ roles: ["USER"], firstMessageKeys: ["message_id", "role", "extra"] }) });
+  const result = diffFingerprints(base, live);
+  assert.equal(result.status, "DRIFT");
+  assert.ok(result.structural.some((s) => s.includes("api roles changed")));
+  assert.ok(result.structural.some((s) => s.includes("api firstMessageKeys changed")));
+});
+
+test("api messageCount-only change is informational", () => {
+  const base = fp({ api: apiFp() });
+  const live = fp({ api: apiFp({ messageCount: 13 }) });
+  const result = diffFingerprints(base, live);
+  assert.equal(result.status, "PASS");
+  assert.ok(result.informational.some((s) => s.includes("api messageCount")));
+});
+
+test("api probe failure is structural drift", () => {
+  const base = fp({ api: apiFp() });
+  const live = fp({ api: apiFp({ status: "http-403", messageCount: 0, roles: [], firstMessageKeys: [], topKeys: [] }) });
+  const result = diffFingerprints(base, live);
+  assert.equal(result.status, "DRIFT");
+  assert.ok(result.structural.some((s) => s.includes("api status changed")));
+});
+
+test("working api probe prevents EMPTY status on sparse DOM", () => {
+  const base = fp({ api: apiFp() });
+  const live = fp({
+    bodyLen: 346,
+    universal: { "[role='article']": 0, article: 0, "[data-message-author-role]": 0, "[data-testid*='message']": 0, "[class*='message']": 0, "[data-turn]": 0 },
+    strategies: { "deepseek-generic": { messages: { "[class*='message']": 0 }, content: {} } },
+    bestStrategyId: null,
+    api: apiFp()
+  });
+  const result = diffFingerprints(base, live);
+  assert.notEqual(result.status, "EMPTY");
 });

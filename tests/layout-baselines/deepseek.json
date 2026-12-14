@@ -1,0 +1,75 @@
+{
+  "platform": "deepseek",
+  "expectedPlatform": "deepseek",
+  "url": "https://chat.deepseek.com/share/609psufmggwvu8uzhq",
+  "recordedAt": "2026-12-14T19:49:33.851Z",
+  "fingerprint": {
+    "ok": true,
+    "platform": "deepseek",
+    "url": "https://chat.deepseek.com/share/609psufmggwvu8uzhq",
+    "title": "🐴 DeepSeek",
+    "capturedAt": "2026-12-14T19:48:26.796Z",
+    "bodyLen": 91,
+    "totalElements": 103,
+    "universal": {
+      "[role='article']": 0,
+      "article": 0,
+      "[data-message-author-role]": 0,
+      "[data-testid*='message']": 0,
+      "[class*='message']": 0,
+      "[data-turn]": 0
+    },
+    "strategies": {
+      "deepseek-generic": {
+        "messages": {
+          "[class*='message']": 0,
+          "[class*='conversation'] [class*='item']": 0,
+          "[role='article']": 0,
+          "article": 0
+        },
+        "content": {
+          ".prose": 0,
+          ".markdown": 0,
+          "[class*='content']": 0,
+          "[class*='text']": 0,
+          "article": 0
+        }
+      }
+    },
+    "bestStrategyId": null,
+    "api": {
+      "status": "ok",
+      "code": 0,
+      "title": "Shared Conversation",
+      "messageCount": 1632,
+      "roles": [
+        "ASSISTANT",
+        "USER"
+      ],
+      "firstMessageKeys": [
+        "accumulated_token_usage",
+        "auto_continue",
+        "ban_edit",
+        "ban_regenerate",
+        "extra_search_providers",
+        "feedback",
+        "fragments",
+        "has_pending_fragment",
+        "incomplete_message",
+        "inserted_at",
+        "message_id",
+        "model",
+        "parent_id",
+        "role",
+        "search_enabled",
+        "status",
+        "thinking_enabled"
+      ],
+      "topKeys": [
+        "messages",
+        "model_type",
+        "title"
+      ]
+    }
+  }
+}

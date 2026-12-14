@@ -42,6 +42,18 @@ const UNIVERSAL_SELECTORS = [
   "[data-turn]"
 ];
 
+// Platforms whose share pages carry their truth in an internal JSON API rather
+// than the DOM (DeepSeek share pages render a virtual list that stays empty for
+// anonymous/robot sessions). The probe fetches these from the page context and
+// records a STRUCTURAL summary only — never conversation content (baselines are
+// committed to git).
+const API_SPECS = {
+  deepseek: {
+    idFromPath: "/\\/share\\/([A-Za-z0-9_-]+)/",
+    urlTemplate: "/api/v0/share/content?share_id=$1"
+  }
+};
+
 function loadPlatformAdapters() {
   const fakeWindow = {};
   // namespace.js must run first: platforms.js does `const app = globalScope.ChatArchive`.
@@ -58,7 +70,16 @@ function loadPlatformAdapters() {
 }
 
 function buildFingerprintJs() {
-  // Self-contained synchronous fingerprint. Returns a plain JSON-able object.
+  // Two-phase fingerprint, safe for synchronous js() evaluation:
+  //  1. DOM fingerprint computed synchronously -> stored on window.__fp.
+  //  2. If the platform has an API spec and the URL matches, an async fetch
+  //     enriches window.__fp.api and flips window.__fpDone when settled.
+  //     Callers poll window.__fpDone, then read window.__fp.
+  // Returns the DOM fingerprint (api may be absent until polling finishes).
+  const apiSpecs = Object.entries(API_SPECS).map(
+    ([platform, spec]) =>
+      `{ platform: ${JSON.stringify(platform)}, idFromPath: ${spec.idFromPath}, urlTemplate: ${JSON.stringify(spec.urlTemplate)} }`
+  );
   return `(() => {
     const CA = window.ChatArchive;
     if (!CA || !CA.platforms || !CA.platforms.findAdapter) {
@@ -80,7 +101,7 @@ function buildFingerprintJs() {
         if (!best && (st.messageSelectors || []).some((s) => q(s) > 0)) best = st.id;
       }
     }
-    return {
+    const fp = {
       ok: true,
       platform: adapter ? adapter.id : null,
       url: location.href.split("?")[0],
@@ -92,6 +113,43 @@ function buildFingerprintJs() {
       strategies,
       bestStrategyId: best
     };
+    window.__fp = fp;
+    window.__fpDone = true;
+    // Async API enrichment (structural summary only — never content).
+    const API_SPECS = [${apiSpecs.join(", ")}];
+    const spec = API_SPECS.find((s) => s.platform === fp.platform);
+    const m = spec && location.pathname.match(new RegExp(spec.idFromPath));
+    if (spec && m) {
+      window.__fpDone = false;
+      const apiUrl = spec.urlTemplate.replace("$1", encodeURIComponent(m[1]));
+      fetch(apiUrl, { credentials: "include" })
+        .then(async (r) => {
+          const text = await r.text();
+          let j = null;
+          try { j = JSON.parse(text); } catch (e) { /* non-JSON body */ }
+          const bd = j && j.data && j.data.biz_data;
+          const msgs = bd && Array.isArray(bd.messages) ? bd.messages : [];
+          const roles = [...new Set(msgs.map((x) => x && x.role).filter(Boolean))].sort();
+          const firstKeys =
+            msgs.length && msgs[0] && typeof msgs[0] === "object"
+              ? Object.keys(msgs[0]).sort()
+              : [];
+          fp.api = {
+            status: r.ok ? "ok" : "http-" + r.status,
+            code: j && j.code !== undefined ? j.code : null,
+            title: bd && typeof bd.title === "string" ? bd.title.slice(0, 80) : null,
+            messageCount: msgs.length,
+            roles,
+            firstMessageKeys: firstKeys,
+            topKeys: bd ? Object.keys(bd).sort() : []
+          };
+        })
+        .catch((e) => {
+          fp.api = { status: "error", error: String(e).slice(0, 120) };
+        })
+        .finally(() => { window.__fpDone = true; });
+    }
+    return fp;
   })();`;
 }
 
@@ -131,11 +189,14 @@ function presenceMap(fp) {
 }
 
 function diffFingerprints(baseline, live) {
-  // Unrendered/blocked capture: no message-like nodes anywhere and barely any
-  // text. Share pages can render empty intermittently (consent walls, lazy
-  // loads); report EMPTY instead of false drift.
+  // Unrendered/blocked capture: no message-like nodes anywhere, barely any text,
+  // and no working API probe. Share pages can render empty intermittently
+  // (consent walls, lazy loads); report EMPTY instead of false drift.
+  const apiOk = live.api && live.api.status === "ok" && (live.api.messageCount || 0) > 0;
   const liveHits =
-    Object.values(presenceMap(live)).some(Boolean) || (live.bodyLen || 0) > 300;
+    apiOk ||
+    Object.values(presenceMap(live)).some(Boolean) ||
+    (live.bodyLen || 0) > 300;
   if (!liveHits) {
     return {
       status: "EMPTY",
@@ -174,6 +235,40 @@ function diffFingerprints(baseline, live) {
   ];
   for (const [name, a, b] of countPairs) {
     if (a !== b) informational.push(`${name}: ${a} -> ${b}`);
+  }
+
+  // API structure comparison (platforms with an API spec, e.g. deepseek).
+  // Structural: probe status, role set, message-object key set, biz_data keys.
+  // Informational: messageCount (fixed share URL should be stable, but a
+  // transient partial read shouldn't page anyone).
+  const ba = baseline.api;
+  const la = live.api;
+  if (ba || la) {
+    if (ba && !la) {
+      structural.push("api probe missing in live capture");
+    } else if (!ba && la) {
+      structural.push("api probe appeared (new API spec or URL change)");
+    } else if (ba && la) {
+      if (ba.status !== la.status) {
+        structural.push(`api status changed: ${ba.status} -> ${la.status}`);
+      }
+      const jS = (v) => JSON.stringify(v || []);
+      if (jS(ba.roles) !== jS(la.roles)) {
+        structural.push(`api roles changed: ${jS(ba.roles)} -> ${jS(la.roles)}`);
+      }
+      if (jS(ba.firstMessageKeys) !== jS(la.firstMessageKeys)) {
+        structural.push("api firstMessageKeys changed");
+      }
+      if (jS(ba.topKeys) !== jS(la.topKeys)) {
+        structural.push(`api biz_data topKeys changed: ${jS(ba.topKeys)} -> ${jS(la.topKeys)}`);
+      }
+      if (ba.messageCount !== la.messageCount) {
+        informational.push(`api messageCount: ${ba.messageCount} -> ${la.messageCount}`);
+      }
+      if (la.status === "ok" && !la.messageCount) {
+        structural.push("api ok but zero messages (share may have expired)");
+      }
+    }
   }
 
   return {

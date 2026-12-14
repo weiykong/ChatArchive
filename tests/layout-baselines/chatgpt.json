@@ -1,0 +1,54 @@
+{
+  "platform": "chatgpt",
+  "expectedPlatform": "chatgpt",
+  "url": "https://chatgpt.com/share/68081a24-c974-8009-9bc7-590f176d48f9",
+  "recordedAt": "2026-12-14T19:42:16.699Z",
+  "fingerprint": {
+    "ok": true,
+    "platform": "chatgpt",
+    "url": "https://chatgpt.com/share/68081a24-c974-8009-9bc7-590f176d48f9",
+    "title": "🐴 Infiltrating Cape Cod Conspiracy",
+    "capturedAt": "2026-12-14T19:41:22.406Z",
+    "bodyLen": 17685,
+    "totalElements": 2020,
+    "universal": {
+      "[role='article']": 0,
+      "article": 0,
+      "[data-message-author-role]": 0,
+      "[data-testid*='message']": 0,
+      "[class*='message']": 0,
+      "[data-turn]": 0
+    },
+    "strategies": {
+      "role-attributes": {
+        "messages": {
+          "[data-message-author-role]": 0,
+          "[data-testid^='conversation-turn-']": 0
+        },
+        "content": {
+          ".prose": 0,
+          "[data-message-author-role]": 0
+        }
+      },
+      "article-blocks": {
+        "messages": {
+          "article": 0
+        },
+        "content": {
+          ".prose": 0,
+          "article": 0
+        }
+      },
+      "generic-articles": {
+        "messages": {
+          "[role='article']": 0
+        },
+        "content": {
+          ".prose": 0,
+          "[role='article']": 0
+        }
+      }
+    },
+    "bestStrategyId": null
+  }
+}

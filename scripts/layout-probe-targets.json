@@ -1,0 +1,12 @@
+[
+  {
+    "platform": "chatgpt",
+    "url": "https://chatgpt.com/share/68081a24-c974-8009-9bc7-590f176d48f9",
+    "notes": "Verified reachable in real browser 2026-12-14; DOM is state-extraction (sparse DOM selectors), fingerprint still catches structural changes."
+  },
+  {
+    "platform": "grok",
+    "url": "https://grok.com/share/bGVnYWN5_2fc8e202-8806-4206-a627-eaa51d734b34",
+    "notes": "Renders in real browser (headless CI only sees cookie wall). Full extractor hangs on share page (scroll loop), so probe uses synchronous fingerprint only."
+  }
+]

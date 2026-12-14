@@ -1,0 +1,55 @@
+{
+  "platform": "grok",
+  "expectedPlatform": "grok",
+  "url": "https://grok.com/share/bGVnYWN5_2fc8e202-8806-4206-a627-eaa51d734b34",
+  "recordedAt": "2026-12-14T19:42:16.753Z",
+  "fingerprint": {
+    "ok": true,
+    "platform": "grok",
+    "url": "https://grok.com/share/bGVnYWN5_2fc8e202-8806-4206-a627-eaa51d734b34",
+    "title": "🐴 Grok3 Search Links: Accessibility | Shared Grok Conversation",
+    "capturedAt": "2026-12-14T19:41:55.746Z",
+    "bodyLen": 1548,
+    "totalElements": 1011,
+    "universal": {
+      "[role='article']": 2,
+      "article": 0,
+      "[data-message-author-role]": 0,
+      "[data-testid*='message']": 4,
+      "[class*='message']": 0,
+      "[data-turn]": 0
+    },
+    "strategies": {
+      "grok-bubbles": {
+        "messages": {
+          "div.message-bubble": 0,
+          "#last-reply-container > *": 0,
+          "[class*='conversation'] > [class*='message']": 0,
+          "article": 0
+        },
+        "content": {
+          ".prose": 0,
+          ".markdown": 0,
+          "[class*='message-content']": 0,
+          "[class*='content']": 0,
+          "article": 0
+        }
+      },
+      "grok-generic": {
+        "messages": {
+          "[role='article']": 2,
+          "[data-role][class*='message']": 0,
+          "[data-author][class*='message']": 0,
+          ".message-bubble": 0
+        },
+        "content": {
+          ".prose": 0,
+          ".markdown": 0,
+          "[class*='content']": 0,
+          "[role='article']": 2
+        }
+      }
+    },
+    "bestStrategyId": "grok-generic"
+  }
+}

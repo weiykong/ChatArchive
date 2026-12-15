@@ -280,7 +280,8 @@
   }
 
   async function extractConversation(root = document, control = createStopController(), options = {}) {
-    const adapter = app.platforms.findAdapter(globalScope.location.hostname);
+    const pageLocation = globalScope.location || {};
+    const adapter = app.platforms.findAdapter(pageLocation.hostname, pageLocation.pathname);
     if (!adapter) {
       throw new Error("This website is not supported yet.");
     }
@@ -344,18 +345,37 @@
     }
 
     if (!result) {
-      result = await captureWhileScrolling(root, adapter, control, options);
-      strategyUsed = "dom";
+      try {
+        result = await captureWhileScrolling(root, adapter, control, options);
+        strategyUsed = "dom";
+      } catch (error) {
+        diagnostics.domError = error?.message || String(error);
+        result = pickBestExtraction(root, adapter);
+        strategyUsed = "dom";
+      }
     }
 
     if (result && !result.title) {
       result.title = collectTitle(root, adapter);
     }
 
-    if (!result || result.messages.length === 0) {
+    if (!result || !Array.isArray(result.messages) || result.messages.length === 0) {
       const fallback = pickBestExtraction(root, adapter);
-      result = fallback;
-      strategyUsed = "dom";
+      if (fallback.messages.length > 0) {
+        result = fallback;
+        strategyUsed = "dom";
+      } else {
+        const reasons = [
+          diagnostics.apiError ? `API: ${diagnostics.apiError}` : "",
+          diagnostics.stateError ? `state: ${diagnostics.stateError}` : "",
+          diagnostics.pageError ? `page: ${diagnostics.pageError}` : "",
+          diagnostics.domError ? `DOM: ${diagnostics.domError}` : ""
+        ].filter(Boolean);
+        const detail = reasons.length ? ` ${reasons.join("; ")}.` : "";
+        throw new Error(
+          `No messages found on ${adapter.displayName}. The page structure may have changed.${detail}`
+        );
+      }
     }
 
     // Apply message limit

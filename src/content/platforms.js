@@ -838,7 +838,7 @@
         
         const messageNodes = queryAllDeep(mainRoot, ["cib-message"]);
         
-        messageNodes.forEach((node, index) => {
+        messageNodes.forEach((node) => {
           const type = node.getAttribute("type");
           const author = type === "bot" ? "Copilot" : type === "user" ? "You" : "Copilot";
           
@@ -1261,14 +1261,41 @@
     });
   }
 
-  function findAdapter(hostname) {
-    return adapters.find((adapter) =>
-      adapter.hostPatterns.some((pattern) => hostname.includes(pattern))
-    ) || null;
+  function matchesHostPattern(pattern, hostname, pathname) {
+    const value = String(pattern || "").toLowerCase();
+    const slash = value.indexOf("/");
+    const host = slash === -1 ? value : value.slice(0, slash);
+    const pathPrefix = slash === -1 ? "" : value.slice(slash);
+    const normalizedHost = String(hostname || "").toLowerCase();
+    const normalizedPath = pathname || "/";
+
+    if (!host) {
+      return false;
+    }
+
+    const hostMatches = normalizedHost === host || normalizedHost.endsWith(`.${host}`);
+    if (!hostMatches) {
+      return false;
+    }
+
+    if (!pathPrefix) {
+      return true;
+    }
+
+    return normalizedPath === pathPrefix || normalizedPath.startsWith(`${pathPrefix}/`);
+  }
+
+  function findAdapter(hostname, pathname) {
+    return (
+      adapters.find((adapter) =>
+        adapter.hostPatterns.some((pattern) => matchesHostPattern(pattern, hostname, pathname))
+      ) || null
+    );
   }
 
   app.platforms = {
     adapters,
-    findAdapter
+    findAdapter,
+    matchesHostPattern
   };
 })(window);

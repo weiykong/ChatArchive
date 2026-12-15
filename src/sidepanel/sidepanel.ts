@@ -16,32 +16,7 @@ const SUPPORTED_SITES = [
   { patterns: ["poe.com"], name: "Poe" },
   { patterns: ["copilot.microsoft.com", "bing.com/chat"], name: "Copilot" },
   { patterns: ["phind.com"], name: "Phind" },
-  { patterns: ["you.com"], name: "You.com" },
-  // 2024-2025 platforms
-  { patterns: ["chat.qwen.ai", "qwen.ai"], name: "Qwen Chat" },
-  { patterns: ["kimi.moonshot.cn", "kimi.com"], name: "Kimi" },
-  { patterns: ["chat.z.ai", "chatglm.cn"], name: "ChatGLM" },
-  { patterns: ["doubao.com"], name: "Doubao" },
-  { patterns: ["chat.minimax.io", "hailuoai.com"], name: "MiniMax" },
-  { patterns: ["yuanbao.tencent.com"], name: "Yuanbao" },
-  { patterns: ["chat.01.ai"], name: "Yi (01.ai)" },
-  // Playgrounds
-  { patterns: ["aistudio.google.com"], name: "Google AI Studio" },
-  { patterns: ["platform.openai.com/playground"], name: "OpenAI Playground" },
-  { patterns: ["console.anthropic.com", "platform.claude.com"], name: "Anthropic Console" },
-  { patterns: ["groq.com"], name: "Groq" },
-  { patterns: ["api.together.ai", "api.together.xyz", "together.ai"], name: "Together AI" },
-  { patterns: ["coral.cohere.com", "dashboard.cohere.com"], name: "Cohere Coral" },
-  { patterns: ["chat.reka.ai", "space.reka.ai"], name: "Reka" },
-  // Embedded
-  { patterns: ["notion.so/chat"], name: "Notion AI" },
-  { patterns: ["github.com/copilot", "github.dev", "vscode.dev", "insiders.vscode.dev"], name: "GitHub Copilot Chat" },
-  { patterns: ["cursor.com/agents"], name: "Cursor" },
-  { patterns: ["sourcegraph.com/cody"], name: "Sourcegraph Cody" },
-  { patterns: ["windsurf.com"], name: "Windsurf" },
-  { patterns: ["codeium.com"], name: "Codeium" },
-  { patterns: ["zed.dev"], name: "Zed" },
-  { patterns: ["continue.dev"], name: "Continue" }
+  { patterns: ["you.com"], name: "You.com" }
 ];
 
 const REPOSITORY_ISSUES_URL = "https://github.com/weiyuankong/ChatArchive/issues/new";
@@ -68,19 +43,44 @@ function getHostName(url: string | undefined): string {
   }
 }
 
+function matchesHostPattern(pattern: string, hostname: string, pathname = ""): boolean {
+  const value = String(pattern || "").toLowerCase();
+  const slash = value.indexOf("/");
+  const host = slash === -1 ? value : value.slice(0, slash);
+  const pathPrefix = slash === -1 ? "" : value.slice(slash);
+  const normalizedHost = String(hostname || "").toLowerCase();
+  const normalizedPath = pathname || "/";
+
+  if (!host) {
+    return false;
+  }
+
+  const hostMatches = normalizedHost === host || normalizedHost.endsWith(`.${host}`);
+  if (!hostMatches) {
+    return false;
+  }
+
+  if (!pathPrefix) {
+    return true;
+  }
+
+  return normalizedPath === pathPrefix || normalizedPath.startsWith(`${pathPrefix}/`);
+}
+
 function getSupportedSiteName(url: string | undefined): string {
   if (!url) return "";
   try {
     const parsedUrl = new URL(url);
-    const pageKey = `${parsedUrl.hostname}${parsedUrl.pathname}`.toLowerCase();
     const site = SUPPORTED_SITES.find(({ patterns }) =>
-      patterns.some((pattern) => pageKey.includes(pattern))
+      patterns.some((pattern) =>
+        matchesHostPattern(pattern, parsedUrl.hostname, parsedUrl.pathname)
+      )
     );
     return site?.name || "";
   } catch {
-      return "";
-    }
+    return "";
   }
+}
 
 function buildDebugReport(report: {
   host: string;

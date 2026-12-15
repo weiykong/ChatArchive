@@ -1,6 +1,6 @@
 {
   "name": "chatarchive",
-  "version": "1.0.0",
+  "version": "1.13.0",
   "private": true,
   "description": "Browser extension for exporting AI conversations with adapter-based extraction.",
   "scripts": {
@@ -15,7 +15,8 @@
     "test:e2e": "npm run build && playwright test",
     "test:live-smoke": "node scripts/live-smoke.js",
     "generate:adapter": "node scripts/generate-adapter.mjs",
-    "package:extension": "npm run build && node scripts/package-extension.js"
+    "check:versions": "node scripts/check-versions.js",
+    "package:extension": "node scripts/package-extension.js"
   },
   "engines": {
     "node": ">=22.13.0"
